@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Задачи{% endblock %}
+
+
+{% block content %}
+    <h1  class="active">Задачи</h1>
+    {% if tasks %}
+        <p>Количество задач: {{ tasks | length }}</p>
+        <ul class="task-list">
+            {% for task in tasks %}
+                <li>
+                    <a href="/tasks/{{ task.id }}">{{ task.title }}</a>
+                    {% if task.completed %}
+                        <span>Выполнена</span>
+                    {% else %}
+                        <span>Активна</span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Задач пока нет</p>
+    {% endif %}
+{% endblock %}
