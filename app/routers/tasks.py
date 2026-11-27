@@ -22,18 +22,29 @@ router = APIRouter(prefix="/tasks", tags=["tasks"])
 templates = Jinja2Templates(directory="templates")
 
 tasks: list[TaskData] = [
-    {"id": 1, "title": "Подключить Jinja", "completed": True},
-    {"id": 2, "title": "Создать шаблон", "completed": False},
+    {"id": 1, "title": "Изучить FastAPI", "completed": False},
+    {"id": 2, "title": "Сверстать страницу", "completed": True},
+    {"id": 3, "title": "Организовать макет", "completed": True},
+    {"id": 4, "title": "Довести до рабочего состояние", "completed": True},
 ]
 
 
-@router.get("", response_class=HTMLResponse)
-async def list_tasks(request: Request) -> Response:
-    return templates.TemplateResponse(
-        request=request,
-        name="tasks/index.html",
-        context={"tasks": tasks},
-    )
+@router.get("", response_class=HTMLResponse, name="task_list")
+async def list_tasks(request: Request,
+                    q: str | None =None,
+                    status: str | None = None,
+                    sort: str = ''
+                    ) -> Response:
+    query = (q or '').strip()
+    filtered_tasks = [
+        task for task in tasks if query.casefold() in str(task["title"]).casefold()
+        and(status != "active" or not task["completed"])
+        and(status != "completed" or task["completed"])
+    ]
+    if sort:
+        filtered_tasks.sort(key=lambda task: task["title"])
+    context = {"tasks": filtered_tasks, "q": query}
+    return templates.TemplateResponse(request, "tasks/index.html", context)
 
 
 @router.get("/tag/{name}", response_class=HTMLResponse)
@@ -96,7 +107,13 @@ async def tasks_count(q: str | None = None) -> Response:
         media_type="text/plain",
     )
 
-@router.get("/{task_id}", response_class=HTMLResponse)
+
+@router.get("/first", response_class=HTMLResponse, name="get_first_task")
+async def get_first_task(request: Request):
+    return RedirectResponse(request.url_for("show_first", task_id=1), status_code=307)
+
+
+@router.get("/{task_id}", response_class=HTMLResponse, name="show_first")
 async def show_task(
     request: Request,
     task_id: Annotated[int, Path(gt=0)]

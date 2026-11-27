@@ -9,6 +9,25 @@
 <body>
     <header>
         <a href="/tasks">Task App</a>
+        <form action="{{ url_for('task_list')}}" method="get">
+            <label for="search">Поиск</label>
+            <input type="search" id="search" name="q" value="{{ q }}"/>
+            <label for="status">Состояние</label>
+            <select name="status" id="status">
+                <option value="">Все</option>
+                <option value="active" {% if status=="active" %}selected{% endif %}>
+                    Активные
+                </option>
+                <option value="completed" {% if status=="completed" %}selected{% endif %}>
+                    Выполненные
+                </option>
+            </select>
+            <select name="sort" id="sort">
+                <option value="">По порядку</option>
+                <option value="title">По заголовку</option>
+            </select>
+            <button type="submit">Найти</button>
+        </form>
     </header>
     <main>{% block content %}{% endblock %}</main>
 </body>
